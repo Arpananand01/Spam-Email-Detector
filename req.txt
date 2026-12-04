@@ -1,0 +1,9 @@
+numpy
+pandas
+matplotlib
+seaborn
+nltk
+wordcloud
+tensorflow>=2.10,<2.16
+scikit-learn
+streamlit
