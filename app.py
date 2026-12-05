@@ -1,16 +1,40 @@
+from pathlib import Path
 import pickle
+import nltk
 import streamlit as st
 import tensorflow as tf
 from tensorflow.keras.preprocessing.sequence import pad_sequences
-from preprocess import MAX_LEN, clean_text
 
 st.set_page_config(page_title="SpamShield AI", page_icon="🛡️", layout="centered")
+
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "models" / "spam_model.keras"
+TOKENIZER_PATH = BASE_DIR / "models" / "tokenizer.pkl"
+
+
+@st.cache_resource
+def ensure_nltk_data() -> None:
+    """Download required NLTK data safely at startup only if missing."""
+    resources = (
+        ("corpora/stopwords", "stopwords"),
+        ("tokenizers/punkt", "punkt"),
+        ("tokenizers/punkt_tab/english", "punkt_tab"),
+    )
+    for resource_path, package_name in resources:
+        try:
+            nltk.data.find(resource_path)
+        except LookupError:
+            nltk.download(package_name, quiet=True)
+
+
+ensure_nltk_data()
+from preprocess import MAX_LEN, clean_text
 
 
 @st.cache_resource
 def load_files():
-    model = tf.keras.models.load_model("models/spam_model.keras")
-    with open("models/tokenizer.pkl", "rb") as f:
+    model = tf.keras.models.load_model(str(MODEL_PATH), compile=False)
+    with open(TOKENIZER_PATH, "rb") as f:
         tokenizer = pickle.load(f)
     return model, tokenizer
 
